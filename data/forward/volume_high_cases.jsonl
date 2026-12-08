@@ -487,3 +487,4 @@
 {"session": "2026-12-04", "symbol": null, "n": 2, "left_out": 0, "logged_at": "2026-12-07T07:06:23+07:00", "code": "ed346ca", "board": ["GGRM"]}
 {"session": "2026-12-04", "symbol": "SMIL", "list": "below", "case": "UU", "rsi_then": 35.07, "rsi": 48.71, "vol_x": 1.8253, "rvol5": 1.1846, "vpct50": 0.96, "adtv20": 30731237500, "close": 398.0, "in_pool": false, "on_board": false}
 {"session": "2026-12-04", "symbol": "ARCI", "list": "below", "case": "DD", "rsi_then": 49.94, "rsi": 47.66, "vol_x": 0.8569, "rvol5": 1.0664, "vpct50": 0.94, "adtv20": 35892925950, "close": 865.0, "in_pool": false, "on_board": false}
+{"session": "2026-12-07", "symbol": null, "n": 0, "left_out": 0, "logged_at": "2026-12-08T07:07:10+07:00", "code": "b96ea31", "board": ["HMSP"]}
