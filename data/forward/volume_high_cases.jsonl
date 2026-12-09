@@ -488,3 +488,8 @@
 {"session": "2026-12-04", "symbol": "SMIL", "list": "below", "case": "UU", "rsi_then": 35.07, "rsi": 48.71, "vol_x": 1.8253, "rvol5": 1.1846, "vpct50": 0.96, "adtv20": 30731237500, "close": 398.0, "in_pool": false, "on_board": false}
 {"session": "2026-12-04", "symbol": "ARCI", "list": "below", "case": "DD", "rsi_then": 49.94, "rsi": 47.66, "vol_x": 0.8569, "rvol5": 1.0664, "vpct50": 0.94, "adtv20": 35892925950, "close": 865.0, "in_pool": false, "on_board": false}
 {"session": "2026-12-07", "symbol": null, "n": 0, "left_out": 0, "logged_at": "2026-12-08T07:07:10+07:00", "code": "b96ea31", "board": ["HMSP"]}
+{"session": "2026-12-08", "symbol": null, "n": 4, "left_out": 0, "logged_at": "2026-12-09T07:06:41+07:00", "code": "8bf1661", "board": ["HMSP"]}
+{"session": "2026-12-08", "symbol": "SGER", "list": "below", "case": "UU", "rsi_then": 30.86, "rsi": 46.53, "vol_x": 1.6765, "rvol5": 1.3178, "vpct50": 0.96, "adtv20": 29509034300, "close": 620.0, "in_pool": false, "on_board": false}
+{"session": "2026-12-08", "symbol": "ADRO", "list": "below", "case": "UU", "rsi_then": 43.65, "rsi": 78.33, "vol_x": 1.4272, "rvol5": 1.2721, "vpct50": 0.9, "adtv20": 84382961850, "close": 2590.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-08", "symbol": "CTRA", "list": "below", "case": "DU", "rsi_then": 21.21, "rsi": 14.25, "vol_x": 3.9096, "rvol5": 1.1773, "vpct50": 0.9, "adtv20": 22098716265, "close": 452.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-08", "symbol": "DEWA", "list": "below", "case": "UU", "rsi_then": 42.84, "rsi": 70.9, "vol_x": 1.3147, "rvol5": 1.0916, "vpct50": 0.98, "adtv20": 158296190220, "close": 284.0, "in_pool": true, "on_board": false}
