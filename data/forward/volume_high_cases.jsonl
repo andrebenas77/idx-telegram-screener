@@ -495,3 +495,6 @@
 {"session": "2026-12-08", "symbol": "DEWA", "list": "below", "case": "UU", "rsi_then": 42.84, "rsi": 70.9, "vol_x": 1.3147, "rvol5": 1.0916, "vpct50": 0.98, "adtv20": 158296190220, "close": 284.0, "in_pool": true, "on_board": false}
 {"session": "2026-12-09", "symbol": null, "n": 1, "left_out": 0, "logged_at": "2026-12-10T07:06:35+07:00", "code": "3c4b854", "board": ["HMSP"]}
 {"session": "2026-12-09", "symbol": "EMTK", "list": "below", "case": "UU", "rsi_then": 32.45, "rsi": 36.83, "vol_x": 1.5616, "rvol5": 0.7253, "vpct50": 0.92, "adtv20": 21016657980, "close": 254.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-10", "symbol": null, "n": 2, "left_out": 0, "logged_at": "2026-12-11T07:07:06+07:00", "code": "e7cb7b5", "board": ["HMSP"]}
+{"session": "2026-12-10", "symbol": "SMIL", "list": "below", "case": "DD", "rsi_then": 45.21, "rsi": 31.68, "vol_x": 0.933, "rvol5": 0.9695, "vpct50": 1.0, "adtv20": 28210646640, "close": 322.0, "in_pool": false, "on_board": false}
+{"session": "2026-12-10", "symbol": "COIN", "list": "below", "case": "UD", "rsi_then": 37.23, "rsi": 49.13, "vol_x": 0.9584, "rvol5": 0.4581, "vpct50": 0.92, "adtv20": 20356720520, "close": 354.0, "in_pool": false, "on_board": false}
