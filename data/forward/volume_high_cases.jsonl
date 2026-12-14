@@ -498,3 +498,5 @@
 {"session": "2026-12-10", "symbol": null, "n": 2, "left_out": 0, "logged_at": "2026-12-11T07:07:06+07:00", "code": "e7cb7b5", "board": ["HMSP"]}
 {"session": "2026-12-10", "symbol": "SMIL", "list": "below", "case": "DD", "rsi_then": 45.21, "rsi": 31.68, "vol_x": 0.933, "rvol5": 0.9695, "vpct50": 1.0, "adtv20": 28210646640, "close": 322.0, "in_pool": false, "on_board": false}
 {"session": "2026-12-10", "symbol": "COIN", "list": "below", "case": "UD", "rsi_then": 37.23, "rsi": 49.13, "vol_x": 0.9584, "rvol5": 0.4581, "vpct50": 0.92, "adtv20": 20356720520, "close": 354.0, "in_pool": false, "on_board": false}
+{"session": "2026-12-11", "symbol": null, "n": 1, "left_out": 0, "logged_at": "2026-12-14T07:07:38+07:00", "code": "51b40a7", "board": []}
+{"session": "2026-12-11", "symbol": "FUTR", "list": "below", "case": "UU", "rsi_then": 36.97, "rsi": 72.51, "vol_x": 4.4037, "rvol5": 1.3101, "vpct50": 0.9, "adtv20": 21247639255, "close": 185.0, "in_pool": false, "on_board": false}
