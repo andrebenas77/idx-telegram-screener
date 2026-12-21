@@ -53,7 +53,9 @@
     "credit_ceiling": 60,
     "quiet_run_sessions": 3,
     "scalper_flat_ratio": 0.15,
-    "scalper_min_gross_idr": 5000000000
+    "scalper_min_gross_idr": 5000000000,
+    "_zero_flow": "An EXACT 0 net foreign on a name with at least this much one-sided traded value (IDR, broker gross or close x volume) is missing data, usually a session with every broker code masked as '--' (VKTR, 18 Dec 2026, Rp209bn traded). The board shows 'flow missing' and gives no signal. Below it, a zero can be real: no foreign broker touched the name.",
+    "zero_flow_min_value_idr": 5000000000
   },
 
   "_comment_v5": "Prices. Sectors /daily/ is primary for the top price_sectors_n crowded tickers (1 credit each, 90-day window covers d1/d5/RVOL); everything else, and any Sectors failure, falls back to Yahoo .JK for free.",

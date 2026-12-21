@@ -82,6 +82,7 @@
   .sig-fdist{background:rgba(251,146,60,.20);color:#fdba74;font-weight:700}
   .sig-quiet{background:rgba(129,140,248,.22);color:#a5b4fc;font-weight:800}
   .sig-churn{background:rgba(148,163,184,.18);color:#cbd5e1;font-weight:600}
+  .sig-miss{background:rgba(148,163,184,.08);color:var(--mut);font-style:italic}
   .newsdot{color:var(--accent2);font-size:11px;white-space:nowrap}
   .nw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
   .nw-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
@@ -146,7 +147,9 @@
     required to agree — it is only four brokers and is noisy) ·
     <b>Quiet accumulation</b> = institutions buying 3+ sessions with the price still flat ·
     <b>Scalper churn</b> = heavy fast-money turnover that nets out flat (activity, not positioning) ·
-    <b>Distribution (flow)</b> = sustained institutional selling.<br>
+    <b>Distribution (flow)</b> = sustained institutional selling ·
+    <b>flow missing</b> = the source returned net flow of exactly 0 for a name that traded at least
+    Rp5bn (usually every broker code masked), so there is no flow read and no signal for it.<br>
     <b>Groups</b> breaks the same session down across all five cohorts — including <b>scalper</b> (MG) and
     <b>other</b> (unclassified brokers). The percentage is that group's share of the day's <b>traded value</b>,
     which separates an institution-dominated tape from a retail one: the same signal means more where the

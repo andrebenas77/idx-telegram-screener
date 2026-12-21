@@ -50,6 +50,50 @@ def fmt_idr(v):
     return f"{sign}{a:,.0f}"
 
 
+# An exact zero below this much traded value (IDR, one side) is believable: a thin name
+# that no foreign broker touched. Above it, zero means the data is missing. Matches the
+# Rp5bn liquidity floor used elsewhere. Override: config brokers.zero_flow_min_value_idr.
+ZERO_FLOW_MIN_VALUE_IDR = 5_000_000_000
+
+
+def traded_value_idr(flow, price):
+    """The session's one-sided traded value in IDR, from whichever source has it.
+
+    The broker payload's own gross (every broker's buys) and the price feed's close x
+    volume are independent, so a masked broker tape is still caught when the price side
+    is the only one that knows the stock traded.
+    """
+    cands = []
+    g = (flow or {}).get("groups") or {}
+    if g:
+        buy = sum((v.get("buy_idr") or 0) for v in g.values())
+        sell = sum((v.get("sell_idr") or 0) for v in g.values())
+        cands.append(max(buy, sell))
+    close, vol = (price or {}).get("close"), (price or {}).get("vol")
+    if close and vol:
+        cands.append(close * vol)
+    return max(cands) if cands else None
+
+
+def flow_missing_reason(flow, price, min_value_idr=ZERO_FLOW_MIN_VALUE_IDR):
+    """Why this ticker's flow is MISSING rather than zero, or None when it is usable.
+
+    Sectors sometimes serves a session with every broker code masked as "--": all the
+    turnover lands on one anonymous code, so net foreign and every cohort net come back
+    as exactly 0. On 18 Dec 2026 that hit VKTR with Rp209bn traded. Read literally, that
+    says nobody positioned, which is false, and a zero foreign figure for a mega cap is
+    the same failure in another shape. So an exact 0 on a name that really traded is
+    treated as no data: no Flow figure and no signal.
+    """
+    net = (flow or {}).get("latest_net")
+    if net is None or net != 0:
+        return None
+    traded = traded_value_idr(flow, price)
+    if traded is None or traded < min_value_idr:
+        return None
+    return f"net foreign exactly 0 on Rp{fmt_idr(traded).lstrip('+')} traded"
+
+
 def load_tickers():
     meta = {}
     with open(TICKERS, encoding="utf-8") as f:
@@ -199,6 +243,16 @@ def main():
         flows = (fdata.get("tickers") or {}) if fdata.get("available") else {}
         flow_session = fdata.get("date")
 
+    # An exact zero on a name that traded is a data gap, not "no flow". Replace the
+    # record so no cell and no signal can read the zeros as a position.
+    zero_min = BRK.get("zero_flow_min_value_idr", ZERO_FLOW_MIN_VALUE_IDR)
+    flow_missing = {}
+    for sym in list(flows):
+        why = flow_missing_reason(flows[sym], prices.get(sym), zero_min)
+        if why:
+            flow_missing[sym] = why
+            flows[sym] = {"missing": why}
+
     def age(d):
         return last_i - idx_asc[d]
 
@@ -347,6 +401,8 @@ def main():
         institution accumulating from a foreign-domiciled retail broker being sold.
         """
         f = r.get("flow") or {}
+        if f.get("missing"):
+            return f'<span class="mut miss" title="{esc(f["missing"])}">flow missing</span>'
         net = f.get("latest_net")
         if net is None:
             return '<span class="mut">–</span>'
@@ -467,6 +523,10 @@ def main():
         return ("", "")
 
     def signal_of(r):
+        # Missing flow means no read at all. Falling through to the price ladder would
+        # publish a signal the flow might have overridden (a Retail trap, say).
+        if (r.get("flow") or {}).get("missing"):
+            return ("flow missing", "sig-miss")
         flow_sig = flow_signal_of(r)
         if flow_sig[0]:
             return flow_sig
@@ -592,7 +652,8 @@ def main():
                if src else "")
         stat_bits.append(f"prices @ close {price_date}{tag}")
     if flow_session:
-        stat_bits.append(f"broker flow @ {flow_session} ({len(flows)} tickers)")
+        miss = f", flow missing for {len(flow_missing)}" if flow_missing else ""
+        stat_bits.append(f"broker flow @ {flow_session} ({len(flows)} tickers{miss})")
     page = (template
             .replace("{{DATE}}", esc(today))
             .replace("{{GENERATED}}", esc(gen))
@@ -643,6 +704,11 @@ def main():
         print(f"  Broker flow: {len(flows)} tickers @ {flow_session or 'n/a'}"
               + (f" | flow signals: " + ", ".join(f"{t} ({s})" for t, s in flagged)
                  if flagged else " | no flow signals triggered"))
+        if flow_missing:
+            # The step-8 summary is written from this output: say "flow missing" for
+            # these names and give them no signal, never "no flow" or a zero.
+            print("  Flow missing (no data, no signal): "
+                  + ", ".join(f"{t} ({why})" for t, why in sorted(flow_missing.items())))
     else:
         print("  Broker flow: none (run scripts/fetch_brokers.py, or check SECTORS_API_KEY)")
 

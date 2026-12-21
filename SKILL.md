@@ -132,6 +132,10 @@ Give the user a short read: top ~5 Most Crowded, **who's moving** (Δ1d/RVOL), t
 (Distribution / Confirmed / Extended / Anticipatory), any fresh **news**, and 2–3 Quiet contrarian
 names. Attention + factual price/news framing only — no buy/sell views.
 
+If the build printed a `Flow missing (no data, no signal)` line, say **"flow missing"** for those
+names. Never describe their flow as zero, flat or "no flow", and give them no signal (see
+"Exact zero = flow missing" in [reference/scoring.md](reference/scoring.md)).
+
 ### Step 9 — Publish
 Show counts + top names, **ask before pushing**, then commit & push. Confirm the live URL
 `https://andrebenas77.github.io/idx-telegram-screener/`. See [README.md](README.md) for git/Pages.

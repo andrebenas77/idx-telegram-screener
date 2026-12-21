@@ -161,6 +161,20 @@ never pre-empt one — evaluated earlier it masked MDKA's inst +Rp50.7bn on a �
 Flow signals are evaluated **before** Distribution / Confirmed / Extended / Anticipatory. A ticker
 with no flow data falls through to the price ladder exactly as in v2, and its Flow cell shows "–".
 
+### Exact zero = flow missing
+
+An **exact** 0 net foreign on a name that traded at least `zero_flow_min_value_idr` (Rp5bn, one
+side, taken from the broker payload's own gross or from close × volume, whichever is larger) is
+treated as **missing data**, not as "no flow". The usual cause is a session Sectors serves with
+every broker code masked as `--`: all the turnover lands on one anonymous code, so net foreign and
+every cohort net come back as 0. VKTR on 18 Dec 2026 had Rp209bn traded and showed exactly that.
+
+Such a ticker shows **flow missing** in both Flow and Signal, with its Groups and broker detail
+blanked. It does **not** fall through to the price ladder: the missing flow might have overridden
+it (a Retail trap, say), so publishing a price signal would be a guess. Below the floor a zero can
+be real (no foreign broker touched a thin name) and is shown as 0. The build prints a
+`Flow missing (no data, no signal): …` line, which the step-8 summary repeats.
+
 ### Cost
 `config.json → brokers`: `top_n` tickers get broker detail (1 credit each), `credit_ceiling` hard-
 stops the run rather than overrunning. Prices (`price_source: sectors`, `price_sectors_n`) cost 1
