@@ -104,6 +104,7 @@ class BoardBuild(unittest.TestCase):
                 BS.main()
         finally:
             BS.HISTORY, BS.BUILD, BS.DOCS, sys.argv = saved
+        self.archive_page = (docs / "archive.html").read_text(encoding="utf-8")
         return (docs / "index.html").read_text(encoding="utf-8"), out.getvalue()
 
     @staticmethod
@@ -201,6 +202,86 @@ class ZeroFlowOnTheBoard(BoardBuild):
 
     def test_header_counts_the_missing(self):
         self.assertIn("flow missing for 2", self.page)
+
+
+def pdoc(generated_at, pdate=TODAY, prices=None):
+    d = {"date": TODAY, "price_date": pdate,
+         "prices": prices if prices is not None else {"BBCA": price(5975, 1, pdate=pdate)}}
+    if generated_at is not None:
+        d["generated_at"] = generated_at
+    return d
+
+
+class CloseNote(unittest.TestCase):
+    def test_evening_rebuild_is_same_day(self):
+        n = BS.close_note(pdoc("2026-12-16T18:21:23+07:00", "2026-12-16"))
+        self.assertIn("<b>same-day close</b> of 2026-12-16", n)
+        self.assertIn("18:21 WIB", n)
+        self.assertNotIn("previous", n)
+
+    def test_morning_run_is_previous_close(self):
+        n = BS.close_note(pdoc("2026-12-17T09:39:24+07:00", "2026-12-16"))
+        self.assertIn("<b>previous close</b>, 2026-12-16", n)
+        self.assertIn("2026-12-17 09:39 WIB", n)
+
+    def test_weekend_rebuild_names_fridays_close(self):
+        n = BS.close_note(pdoc("2026-12-19T07:42:29+07:00", "2026-12-18"))
+        self.assertIn("<b>previous close</b>, 2026-12-18", n)
+
+    def test_the_1615_cut(self):
+        self.assertIn("intraday snapshot",
+                      BS.close_note(pdoc("2026-12-16T16:14:59+07:00", "2026-12-16")))
+        self.assertIn("same-day close",
+                      BS.close_note(pdoc("2026-12-16T16:15:00+07:00", "2026-12-16")))
+
+    def test_timestamp_in_another_zone_is_read_in_wib(self):
+        # 09:30 UTC is 16:30 WIB: after the close, same day.
+        self.assertIn("same-day close",
+                      BS.close_note(pdoc("2026-12-16T09:30:00+00:00", "2026-12-16")))
+
+    def test_no_prices_and_no_timestamp(self):
+        self.assertIn("No prices", BS.close_note({}))
+        n = BS.close_note(pdoc(None, "2026-12-18"))
+        self.assertIn("2026-12-18", n)
+        self.assertNotIn("previous", n)
+        self.assertNotIn("same-day", n)
+
+    def test_close_date_is_the_newest_ticker_not_the_last_fetched(self):
+        prices = {"BBCA": price(1, 1, pdate="2026-12-18"), "SUSP": price(1, 1, pdate="2026-12-10")}
+        d = pdoc("2026-12-18T18:00:00+07:00", "2026-12-10", prices)
+        self.assertEqual(BS.board_close_date(d), "2026-12-18")
+        self.assertIn("same-day close</b> of 2026-12-18", BS.close_note(d))
+
+
+class CloseNoteOnTheBoard(BoardBuild):
+    def test_board_prints_the_close_it_used(self):
+        same, _ = self.build(pdoc("2026-12-18T18:05:00+07:00", TODAY, PRICES))
+        self.assertIn("<b>same-day close</b> of 2026-12-18", same)
+        self.assertNotIn("Prices are the <b>previous close</b>.", same)
+        prev, _ = self.build(pdoc("2026-12-19T07:42:29+07:00", TODAY, PRICES))
+        self.assertIn("<b>previous close</b>, 2026-12-18", prev)
+
+    def test_no_placeholder_left_on_any_page(self):
+        page, _ = self.build()
+        self.assertNotIn("{{", page)
+        self.assertNotIn("{{", self.archive_page)
+        tmpl = BS.TEMPLATE.read_text(encoding="utf-8")
+        self.assertIn("{{CLOSE_NOTE}}", tmpl)
+        self.assertNotIn("previous close</b>.", tmpl)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REBUILD_PRICES = {"prices-2026-12-16.json": "same-day close", "prices-2026-12-17.json":
+                  "previous close", "prices-2026-12-19.json": "previous close"}
+
+
+@unittest.skipUnless(all((ROOT / "build" / f).exists() for f in REBUILD_PRICES),
+                     "Dec 2026 rebuild price files not in build/ (git-ignored)")
+class CloseNoteOnRealRebuilds(unittest.TestCase):
+    def test_rebuild_files(self):
+        for f, want in REBUILD_PRICES.items():
+            d = json.loads((ROOT / "build" / f).read_text(encoding="utf-8"))
+            self.assertIn(want, BS.close_note(d), f)
 
 
 if __name__ == "__main__":

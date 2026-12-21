@@ -94,6 +94,48 @@ def flow_missing_reason(flow, price, min_value_idr=ZERO_FLOW_MIN_VALUE_IDR):
     return f"net foreign exactly 0 on Rp{fmt_idr(traded).lstrip('+')} traded"
 
 
+CLOSE_DONE = (16, 15)   # IDX pre-closing ends ~16:15 WIB; fetch_prices uses the same cut
+
+
+def board_close_date(pdata):
+    """The close the board's prices belong to: the newest per-ticker price_date.
+
+    The file-level price_date is just whichever ticker was fetched last, so one
+    suspended name at the end of the list would otherwise relabel the whole board.
+    """
+    dates = [p.get("price_date") for p in (pdata.get("prices") or {}).values()
+             if p.get("price_date")]
+    return max(dates) if dates else pdata.get("price_date")
+
+
+def close_note(pdata):
+    """Legend sentence saying which close the prices are, as HTML.
+
+    Same-day when the prices were fetched after 16:15 WIB on the day they close;
+    otherwise the previous close, named by date. The board used to say "previous
+    close" even for an evening rebuild that carried the same day's close.
+    """
+    pdate = board_close_date(pdata)
+    if not pdate:
+        return "No prices were loaded for this board."
+    fetched = None
+    try:
+        fetched = datetime.fromisoformat(pdata["generated_at"]).astimezone(WIB)
+    except (KeyError, TypeError, ValueError):
+        pass
+    if fetched is None:
+        return f"Prices are the close of <b>{esc(pdate)}</b>."
+    on, at = fetched.strftime("%Y-%m-%d"), fetched.strftime("%H:%M")
+    if on == pdate and (fetched.hour, fetched.minute) >= CLOSE_DONE:
+        return (f"Prices are the <b>same-day close</b> of {esc(pdate)} "
+                f"(fetched {at} WIB, after the 16:15 close).")
+    if on == pdate:
+        return (f"Prices are an <b>intraday snapshot</b> of {esc(pdate)} "
+                f"(fetched {at} WIB, before the 16:15 close).")
+    return (f"Prices are the <b>previous close</b>, {esc(pdate)} "
+            f"(fetched {esc(on)} {at} WIB).")
+
+
 def load_tickers():
     meta = {}
     with open(TICKERS, encoding="utf-8") as f:
@@ -199,7 +241,7 @@ def main():
 
     pdata = load_build_json("prices", today)
     prices = pdata.get("prices", {})
-    price_date = pdata.get("price_date")
+    price_date = board_close_date(pdata)
     news = load_build_json("news", today).get("news", {})
 
     # v3: per-broker cohort flow. brokers-<date>.json is preferred — it carries the
@@ -658,6 +700,7 @@ def main():
             .replace("{{DATE}}", esc(today))
             .replace("{{GENERATED}}", esc(gen))
             .replace("{{SUMMARY_STATS}}", esc(" · ".join(stat_bits)))
+            .replace("{{CLOSE_NOTE}}", close_note(pdata))
             .replace("{{CROWDED_ROWS}}", crowded_html)
             .replace("{{NEWS_CARDS}}", news_section())
             .replace("{{HEATING_CARDS}}", cards(heating, "heat"))
@@ -683,7 +726,8 @@ def main():
                  ("{{SUMMARY_STATS}}", f"{len(files)} daily screens"),
                  ("{{CROWDED_ROWS}}", ""), ("{{NEWS_CARDS}}", ""), ("{{HEATING_CARDS}}", ""),
                  ("{{AGING_CARDS}}", ""), ("{{COOLING_CARDS}}", ""), ("{{EXPIRED_CARDS}}", ""),
-                 ("{{QUIET_CARDS}}", ""), ("{{ARCHIVE_LINK}}", "index.html")]:
+                 ("{{QUIET_CARDS}}", ""), ("{{ARCHIVE_LINK}}", "index.html"),
+                 ("{{CLOSE_NOTE}}", "Each archived board says which close its prices are.")]:
         arch = arch.replace(a, b)
     marker = '<main class="wrap">'
     arch = arch.replace(marker, marker + f'<section class="panel"><h2>Archived screens</h2>'

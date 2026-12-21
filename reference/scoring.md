@@ -71,7 +71,9 @@ Each crowded ticker is paired with market data so you can see **whether the chat
 moving the stock, and whether the news is out** — the setup for a "sell on news" fade.
 
 **Price/volume** (`scripts/fetch_prices.py`, Yahoo v8 `.JK`, the **last completed session** —
-for a morning run that is yesterday's close):
+for a morning run that is yesterday's close, for a run after 16:15 WIB the same day's). The board
+legend states which one it used: "same-day close of D" when the prices were fetched after 16:15 WIB
+on day D, otherwise "previous close, D" with the fetch time. D is the newest per-ticker close.
 - `Δ1d` = last close vs prior close (green/red).
 - `Δ5d` = last close vs 5 sessions ago (short momentum).
 - `RVOL` = last session volume ÷ its `vol_avg_window` (20-day) average. **Bold when ≥ `rvol_hot`** —
