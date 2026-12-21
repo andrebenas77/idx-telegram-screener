@@ -372,17 +372,18 @@ sudo chmod 600 /etc/idx-screener.env
 ## Session 7 — Switch on the automation (~10 min)
 
 ```bash
-sudo cp ~/idx-telegram-screener/deploy/idx-screener.service /etc/systemd/system/
-sudo cp ~/idx-telegram-screener/deploy/idx-screener.timer   /etc/systemd/system/
-sudo cp ~/idx-telegram-screener/deploy/idx-bot.service      /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now idx-screener.timer idx-bot.service
+bash ~/idx-telegram-screener/deploy/setup.sh --units-only --enable
 ```
+
+This writes the schedule files for the account you are logged in as: they take your user
+name and home folder from the login, so nothing needs editing by hand. Don't `cp` the files
+from `deploy/` yourself: they hold placeholders like `@USER@` that only `setup.sh` fills in.
+It refuses to switch anything on until `/etc/idx-screener.env` from Session 6 exists.
 
 Confirm the schedule is armed:
 
 ```bash
-systemctl list-timers idx-screener.timer
+systemctl list-timers 'idx-*'
 ```
 
 It should show the next 07:00 run. **Session 7 done — the automation is live.**

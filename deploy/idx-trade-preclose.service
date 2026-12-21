@@ -6,19 +6,21 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=screener
-Group=screener
-WorkingDirectory=/home/screener/idx-telegram-screener
+# User, Group and the paths below are rendered by deploy/setup.sh (render_units.py)
+# for the installing account. Never cp this file into /etc/systemd/system by hand.
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@HOME@/idx-telegram-screener
 
 EnvironmentFile=/etc/idx-screener.env
-Environment=PATH=/home/screener/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=@HOME@/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 # trade_manage.py exits silently when the book is flat, and reports "no bars for
 # today" rather than a verdict when the feed is empty. That is the holiday
 # calendar: the absence of bars IS the signal, and unlike a hardcoded list of IDX
 # holidays it cannot go stale.
 ExecStart=/usr/bin/flock -w 300 /tmp/idx-trade.lock \
-    /usr/bin/python3 /home/screener/idx-telegram-screener/scripts/trade_manage.py \
+    /usr/bin/python3 @HOME@/idx-telegram-screener/scripts/trade_manage.py \
     --notify
 
 TimeoutStartSec=10min

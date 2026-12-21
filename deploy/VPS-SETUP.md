@@ -29,10 +29,14 @@ will hold a logged-in Telegram *user* session, which is full account access.
 Order the instance with Ubuntu 24.04 and your public key. Then:
 
 ```bash
-adduser screener && usermod -aG sudo screener
-install -d -m 700 -o screener -g screener /home/screener/.ssh
-# put your id_ed25519_idxvps.pub into /home/screener/.ssh/authorized_keys (mode 600)
+adduser andrebenas77 && usermod -aG sudo andrebenas77
+install -d -m 700 -o andrebenas77 -g andrebenas77 /home/andrebenas77/.ssh
+# put your id_ed25519_idxvps.pub into /home/andrebenas77/.ssh/authorized_keys (mode 600)
 ```
+
+Any account name works. The systemd units in `deploy/` carry `@USER@`, `@GROUP@` and `@HOME@`
+placeholders, and `deploy/setup.sh` fills them in with whoever runs it (`id -un`, `id -gn`,
+`$HOME`). Run everything below as that account, not as root.
 
 Lock down SSH in `/etc/ssh/sshd_config` — `PasswordAuthentication no`, `PermitRootLogin no` — then
 `systemctl restart ssh`. Firewall to SSH only:
@@ -132,13 +136,20 @@ Foreign column silently shows "–" with no error.
 ## 7. Install the units
 
 ```bash
-sudo cp ~/idx-telegram-screener/deploy/idx-screener.service /etc/systemd/system/
-sudo cp ~/idx-telegram-screener/deploy/idx-screener.timer   /etc/systemd/system/
-sudo cp ~/idx-telegram-screener/deploy/idx-bot.service      /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now idx-screener.timer idx-bot.service
-systemctl list-timers idx-screener.timer
+bash ~/idx-telegram-screener/deploy/setup.sh --units-only --enable
+systemctl list-timers 'idx-*'
 ```
+
+`--units-only` skips the provisioning steps and only does step 8: `deploy/render_units.py`
+renders every `deploy/*.service` and `*.timer` for the current account into a temp directory,
+then `sudo install`s them into `/etc/systemd/system/` and runs `daemon-reload`. `--enable` then
+enables and starts `idx-screener.timer`, `idx-trade-plan.timer`, `idx-daily-report.timer`,
+`idx-trade-preclose.timer` and `idx-bot.service`. It refuses until `/etc/idx-screener.env`
+exists. `idx-portfolio.timer` is installed but never enabled here (see the trade-layer section).
+
+**Never `cp` a unit from `deploy/` by hand.** The committed files hold placeholders, so a raw
+copy gives systemd `User=@USER@` and the unit fails to start. After a `git pull` that changes
+anything in `deploy/`, re-run `bash deploy/setup.sh --units-only` to re-render.
 
 The timer fires **Mon–Fri 07:00 Asia/Jakarta**. It also fires on Indonesian public holidays when IDX
 is closed — the board just repeats the previous close on thin chatter, which the recency weighting
@@ -178,7 +189,7 @@ Do these in order. **9.2 is the one that decides whether 2 GB was the right call
 |---|---|
 | Foreign column all "–" | `SECTORS_API_KEY` missing from `/etc/idx-screener.env` |
 | Auth errors in the log | `CLAUDE_CODE_OAUTH_TOKEN` expired (~1 year) — re-run `claude setup-token` |
-| `claude: not found` in service log | `Environment=PATH=` line in the unit doesn't match the install path |
+| `claude: not found` in service log | Claude is not in `~/.local/bin` for the unit's user, or the units were rendered for another account: re-run `bash deploy/setup.sh --units-only` as the job user |
 | Bot silent | `systemctl status idx-bot`; check the chat id whitelist matches your actual chat |
 | Bot replies "run in progress" forever | Stale `/tmp/idx-screener.lock` holder — `systemctl status idx-screener` |
 | Telegram logged the session out | Re-run `python3 scripts/tg_login.py` |
@@ -200,12 +211,15 @@ Added 2026-08-27. The screener half above is unchanged.
 | `idx-trade-preclose.timer` | Mon–Fri 15:40 WIB | `trade_manage.py --notify`, `Persistent=false` |
 | `idx-portfolio.timer` | Mon–Fri every 15 min + 16:25 | private portfolio page, `Persistent=false` |
 
-All run as `andrebenas77` from `/home/andrebenas77/idx-telegram-screener`. **The units in
-`deploy/` shipped with `User=screener` and `/home/screener/...`, which is not this box** —
-rewrite the user and paths before installing or every fire fails silently.
+All run as the account that ran `deploy/setup.sh`, from `~/idx-telegram-screener`
+(`andrebenas77` on the old andrev2 box). Until Dec 2026 the units in `deploy/` hard-coded
+`User=screener` and `/home/screener/...`, which matched no box, so every fire failed silently
+until someone hand-edited the installed copies. They now carry `@USER@`/`@GROUP@`/`@HOME@`
+placeholders that setup.sh renders, so a fresh box needs no hand edits.
 
-Install: `sudo install -m 644 -o root -g root deploy/idx-*.{service,timer}
-/etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now <timer>`
+Install: `bash deploy/setup.sh --units-only` (all units rendered and installed, none enabled),
+then `sudo systemctl enable --now <timer>` for any unit beyond the default set that
+`--enable` switches on.
 
 Test with `sudo systemctl start <unit>` — **never by invoking the script over ssh**, which
 has no systemd environment, so `/etc/idx-screener.env` is absent and the run dies in

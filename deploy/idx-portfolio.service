@@ -6,16 +6,18 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=andrebenas77
-Group=andrebenas77
-WorkingDirectory=/home/andrebenas77/idx-telegram-screener
+# User, Group and the paths below are rendered by deploy/setup.sh (render_units.py)
+# for the installing account. Never cp this file into /etc/systemd/system by hand.
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@HOME@/idx-telegram-screener
 EnvironmentFile=/etc/idx-screener.env
-Environment=PATH=/home/andrebenas77/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=@HOME@/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 # Its own lock, and -n rather than -w: if the previous refresh is still running, SKIP
 # this one instead of stacking. A page is worth having; a queue of stale pages is not.
 ExecStart=/usr/bin/flock -n /tmp/idx-portfolio.lock \
-    /bin/bash /home/andrebenas77/idx-telegram-screener/scripts/publish_portfolio.sh
+    /bin/bash @HOME@/idx-telegram-screener/scripts/publish_portfolio.sh
 
 TimeoutStartSec=10min
 NoNewPrivileges=true

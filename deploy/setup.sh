@@ -7,11 +7,28 @@
 #   curl -sL https://raw.githubusercontent.com/andrebenas77/idx-telegram-screener/main/deploy/setup.sh | bash
 #
 # It installs the owner's SSH public key (so normal SSH logins work afterwards),
-# then sets up Python, Telethon, Claude Code, swap, the clock, and the repo.
+# then sets up Python, Telethon, Claude Code, swap, the clock, the repo, and the
+# systemd units, rendered for whoever runs it (user, group and $HOME).
 #
 # Safe to re-run: every step checks before acting.
+#
+# Options (pass through curl with:  ... | bash -s -- --enable):
+#   --units-only   skip steps 1-7: just re-render and re-install the systemd units
+#                  (run this after a `git pull` that changed anything in deploy/)
+#   --enable       also enable + start the timers and the bot listener. Refused
+#                  until /etc/idx-screener.env exists, since every unit reads it.
 
 set -euo pipefail
+
+UNITS_ONLY=0
+ENABLE=0
+for arg in "$@"; do
+    case "$arg" in
+        --units-only) UNITS_ONLY=1 ;;
+        --enable)     ENABLE=1 ;;
+        *) echo "unknown option: $arg (expected --units-only and/or --enable)" >&2; exit 2 ;;
+    esac
+done
 
 # Andre's SSH public key. Public keys are not secret — they are designed to be
 # published (GitHub serves everyone's at github.com/<user>.keys). The matching
@@ -25,6 +42,48 @@ say()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 ok()   { printf '    \033[1;32m[ok]\033[0m %s\n' "$*"; }
 warn() { printf '    \033[1;33m[!!]\033[0m %s\n' "$*"; }
 
+# The units that make up a running box. idx-portfolio.timer is installed but never
+# enabled here: VPS-SETUP.md keeps it off until the page has a safe place to live.
+ENABLE_UNITS=(idx-screener.timer idx-trade-plan.timer idx-daily-report.timer
+              idx-trade-preclose.timer idx-bot.service)
+
+# --- systemd units ---------------------------------------------------------
+# The committed units say User=@USER@ and @HOME@/idx-telegram-screener, never a real
+# name: the last restore failed silently because they said `screener` and the box ran
+# as andrebenas77. Render them for THIS account, then install the rendered copies.
+install_units() {
+    local tmp
+    tmp="$(mktemp -d)"
+    python3 "$DEST/deploy/render_units.py" --out "$tmp" \
+        --user "$(id -un)" --group "$(id -gn)" --home "$HOME"
+    sudo install -m 644 -o root -g root "$tmp"/*.service "$tmp"/*.timer /etc/systemd/system/
+    rm -rf "$tmp"
+    sudo systemctl daemon-reload
+    ok "units installed for $(id -un) (home $HOME)"
+
+    if [[ $ENABLE -eq 1 ]]; then
+        if sudo test -s /etc/idx-screener.env; then
+            sudo systemctl enable --now "${ENABLE_UNITS[@]}"
+            ok "enabled: ${ENABLE_UNITS[*]}"
+            systemctl list-timers 'idx-*' --no-pager | sed 's/^/    /'
+        else
+            warn "/etc/idx-screener.env missing or empty: NOT enabling anything."
+            warn "Fill it in, then re-run with: bash $DEST/deploy/setup.sh --units-only --enable"
+        fi
+    else
+        ok "not enabled yet. Once /etc/idx-screener.env is filled in:"
+        echo "      bash $DEST/deploy/setup.sh --units-only --enable"
+    fi
+}
+
+if [[ $UNITS_ONLY -eq 1 ]]; then
+    [[ -f "$DEST/deploy/render_units.py" ]] || { warn "no repo at $DEST: run the full setup first"; exit 1; }
+    say "Rendering systemd units for $(whoami)"
+    sudo -v
+    install_units
+    exit 0
+fi
+
 if [[ $EUID -eq 0 ]]; then
     warn "Running as root. That works, but SSH will be set up for root only."
     warn "If you meant to use a normal account, press Ctrl+C and log in as that user."
@@ -37,7 +96,7 @@ echo "    user: $(whoami)   host: $(hostname)   time: $(date)"
 # --- 1. SSH key -----------------------------------------------------------
 # Done first and separately: if anything later fails, SSH access still works
 # and the rest can be finished comfortably from a real terminal.
-say "1/7  Installing SSH key for $(whoami)"
+say "1/8  Installing SSH key for $(whoami)"
 mkdir -p "$HOME/.ssh"
 touch "$HOME/.ssh/authorized_keys"
 if grep -qF "$PUBKEY" "$HOME/.ssh/authorized_keys"; then
@@ -54,19 +113,19 @@ say "Checking sudo (you may be asked for your password once)"
 sudo -v
 
 # --- 2. Clock -------------------------------------------------------------
-say "2/7  Setting timezone to Asia/Jakarta"
+say "2/8  Setting timezone to Asia/Jakarta"
 sudo timedatectl set-timezone Asia/Jakarta
 ok "$(date)"
 
 # --- 3. Packages ----------------------------------------------------------
-say "3/7  Installing system packages (this is the slow part, ~2 min)"
+say "3/8  Installing system packages (this is the slow part, ~2 min)"
 sudo apt-get update -qq
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     python3 python3-pip git jq curl ca-certificates >/dev/null
 ok "python3, git, jq, curl installed"
 
 # --- 4. Telethon ----------------------------------------------------------
-say "4/7  Installing Telethon (reads your Telegram channels)"
+say "4/8  Installing Telethon (reads your Telegram channels)"
 # Ubuntu 24.04 marks the system Python as externally managed; --break-system-packages
 # is the supported way to install a user-level package on top of it.
 pip3 install --user --quiet --break-system-packages telethon 2>/dev/null \
@@ -75,7 +134,7 @@ ok "telethon installed"
 
 # --- 5. Swap --------------------------------------------------------------
 # This box has 2 GB and Claude Code wants more; swap is what makes it viable.
-say "5/7  Adding 4 GB swap"
+say "5/8  Adding 4 GB swap"
 if [[ -f /swapfile ]]; then
     ok "swapfile already exists"
 else
@@ -89,7 +148,7 @@ fi
 free -h | sed 's/^/    /'
 
 # --- 6. Claude Code -------------------------------------------------------
-say "6/7  Installing Claude Code"
+say "6/8  Installing Claude Code"
 if command -v claude >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/claude" ]]; then
     ok "already installed"
 else
@@ -105,7 +164,7 @@ else
 fi
 
 # --- 7. The screener ------------------------------------------------------
-say "7/7  Downloading the screener"
+say "7/8  Downloading the screener"
 if [[ -d "$DEST/.git" ]]; then
     git -C "$DEST" pull --rebase --quiet || warn "pull failed; keeping existing copy"
     ok "updated $DEST"
@@ -114,7 +173,13 @@ else
     ok "cloned to $DEST"
 fi
 chmod +x "$DEST/scripts/run_daily.sh" 2>/dev/null || true
+# idx-daily-report.service execs this one directly (no /bin/bash in front of it).
+chmod +x "$DEST/scripts/run_daily_report.sh" 2>/dev/null || true
 mkdir -p "$DEST/secrets" "$DEST/build"
+
+# --- 8. systemd units -----------------------------------------------------
+say "8/8  Installing the systemd units (rendered for $(whoami))"
+install_units
 
 IP="$(curl -s --max-time 5 https://api.ipify.org || echo 'your-server-ip')"
 
@@ -136,7 +201,8 @@ cat <<BANNER
     2. python3 scripts/tg_login.py     (type the Telegram code)
     3. Create the bot with @BotFather
     4. Fill in /etc/idx-screener.env
-    5. Install the systemd timer
+    5. Switch the units on (already installed for $(whoami)):
+         bash $DEST/deploy/setup.sh --units-only --enable
 
   Tell Claude "setup.sh finished" and it will walk you
   through the rest from a normal terminal.
