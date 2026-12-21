@@ -136,6 +136,32 @@ def parse_since(s, default_hours):
     return float(s)
 
 
+def history_rows(session_date, per_ticker):
+    """The data/history.csv rows one run writes: one per mentioned ticker."""
+    return [{"date": session_date, "ticker": t["ticker"],
+             "posts": t["posts"], "channels": t["channels"]} for t in per_ticker]
+
+
+def update_history(path, session_date, per_ticker):
+    """Replace this session's rows in history.csv, idempotently, keeping it sorted.
+
+    scripts/backfill_history.py calls this too, so a backfilled session is byte-for-byte
+    what the run itself would have written.
+    """
+    path.parent.mkdir(exist_ok=True)
+    rows = []
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f) if r.get("date") != session_date]
+    rows.extend(history_rows(session_date, per_ticker))
+    rows.sort(key=lambda r: (r["date"], r["ticker"]))
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "ticker", "posts", "channels"])
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", help="lookback window, e.g. 30h or 2d (default from config)")
@@ -258,20 +284,7 @@ def main():
     outjson = BUILD / f"mentions-{session_date}.json"
     outjson.write_text(json.dumps(detail, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Update history.csv idempotently for this session date
-    HISTORY.parent.mkdir(exist_ok=True)
-    rows = []
-    if HISTORY.exists():
-        with open(HISTORY, encoding="utf-8") as f:
-            rows = [r for r in csv.DictReader(f) if r.get("date") != session_date]
-    for t in per_ticker:
-        rows.append({"date": session_date, "ticker": t["ticker"],
-                     "posts": t["posts"], "channels": t["channels"]})
-    rows.sort(key=lambda r: (r["date"], r["ticker"]))
-    with open(HISTORY, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["date", "ticker", "posts", "channels"])
-        w.writeheader()
-        w.writerows(rows)
+    update_history(HISTORY, session_date, per_ticker)
 
     print(f"\nScanned {messages_scanned} messages across {len(channels_ok)} channels.")
     if channels_failed:
