@@ -60,6 +60,7 @@ HELP = (
     "/band TICKER     where it sits on the RVOL band, with a chart\n"
     "TICKER           a bare 4-letter ticker does the same\n"
     "/report          re-send this morning's report\n"
+    "/momentum        this morning's momentum board\n"
     "/status          last screener run\n"
     "/run             run the screener now\n"
     "/help            this message\n\n"

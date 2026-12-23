@@ -8,6 +8,7 @@ Long-polls getUpdates and responds to:
     /run      trigger a screener run now (replies immediately; the run itself
               messages you when the board is live)
     /status   last run result + whether one is in progress
+    /momentum this morning's momentum board (/mom), read off the panel, writes nothing
     /help     list commands
 
 SECURITY: only TELEGRAM_CHAT_ID is obeyed. A bot's username is discoverable, so
@@ -38,6 +39,7 @@ ENV = ROOT / "secrets" / ".env"
 RUNNER = ROOT / "scripts" / "run_daily.sh"
 REPORTER = ROOT / "scripts" / "run_daily_report.sh"
 BAND_CHILD = ROOT / "scripts" / "_band_and_send.py"
+MOMENTUM_CHILD = ROOT / "scripts" / "_momentum_and_send.py"
 REPORT_LOCK = "/tmp/idx-daily-report.lock"
 
 # A bare 4-letter uppercase message is a ticker request. The reserved set stays SMALL on
@@ -246,6 +248,25 @@ def trigger_report(token, chat_id):
     log("report requested from Telegram")
 
 
+def trigger_momentum(token, chat_id):
+    """This morning's momentum board, detached: the child loads the panel (seconds) and
+    sends the summary itself. Refused while a screener run holds the lock, because that
+    run is rewriting the panel the child would read, and it sends the board anyway."""
+    if run_in_progress():
+        send(token, chat_id, "A screener run is in progress; the momentum board comes with it.")
+        return
+    if not MOMENTUM_CHILD.exists():
+        send(token, chat_id, f"Momentum script not found at {MOMENTUM_CHILD}")
+        return
+    subprocess.Popen(
+        [sys.executable, str(MOMENTUM_CHILD)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    log("momentum requested from Telegram")
+
+
 def handle(token, allowed_chat, msg):
     """Dispatch one message. Nothing raised in here may reach the poll loop.
 
@@ -295,6 +316,8 @@ def _handle(token, allowed_chat, msg):
             trigger_band(token, chat_id, sym)
     elif cmd == "report":
         trigger_report(token, chat_id)
+    elif cmd in ("momentum", "mom"):
+        trigger_momentum(token, chat_id)
     elif cmd == "status":
         send(token, chat_id, status_text())
     elif cmd in ("help", "start"):

@@ -326,7 +326,12 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=25)
     ap.add_argument("--summary", action="store_true",
                     help="print plain-text summary to stdout for notify_telegram.py")
+    ap.add_argument("--print-only", action="store_true",
+                    help="the --summary text, and write NOTHING (no page, no momentum_board.json): "
+                         "the bot's /momentum uses it, so asking never touches the published board")
     args = ap.parse_args()
+    if args.print_only:
+        args.summary = True
     log = (lambda *a: None) if args.summary else print
 
     p = Panel().load()
@@ -433,18 +438,20 @@ if most volume changed hands near the low.
 distribution into strength, not continuation.</p></div>
 </div>"""
 
-    DOCS.mkdir(parents=True, exist_ok=True)
     page = (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
             f"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             f"<title>IDX Momentum Accumulation — {html.escape(session)}</title>"
             f"<style>{CSS}</style></head><body>{body}</body></html>")
     out = DOCS / "momentum.html"
-    out.write_text(page, encoding="utf-8")
-
-    (PANEL / "momentum_board.json").write_text(
-        json.dumps({"session": session, "candidates": cands, "exhaustion": exhaust,
-                    "n_brokers_ranked": n_brokers},
-                   ensure_ascii=False, indent=2, default=float), encoding="utf-8")
+    # --print-only (the bot's /momentum) reads and prints; the 07:00 run alone writes. The
+    # trade plan reads momentum_board.json, so an on-demand ask must not rewrite it.
+    if not args.print_only:
+        DOCS.mkdir(parents=True, exist_ok=True)
+        out.write_text(page, encoding="utf-8")
+        (PANEL / "momentum_board.json").write_text(
+            json.dumps({"session": session, "candidates": cands, "exhaustion": exhaust,
+                        "n_brokers_ranked": n_brokers},
+                       ensure_ascii=False, indent=2, default=float), encoding="utf-8")
 
     if args.summary:
         print(summary_text(session, a_rows, b_rows, exhaust[:args.top], SITE))
