@@ -500,3 +500,6 @@
 {"session": "2026-12-10", "symbol": "COIN", "list": "below", "case": "UD", "rsi_then": 37.23, "rsi": 49.13, "vol_x": 0.9584, "rvol5": 0.4581, "vpct50": 0.92, "adtv20": 20356720520, "close": 354.0, "in_pool": false, "on_board": false}
 {"session": "2026-12-11", "symbol": null, "n": 1, "left_out": 0, "logged_at": "2026-12-14T07:07:38+07:00", "code": "51b40a7", "board": []}
 {"session": "2026-12-11", "symbol": "FUTR", "list": "below", "case": "UU", "rsi_then": 36.97, "rsi": 72.51, "vol_x": 4.4037, "rvol5": 1.3101, "vpct50": 0.9, "adtv20": 21247639255, "close": 185.0, "in_pool": false, "on_board": false}
+{"session": "2026-12-22", "symbol": null, "n": 2, "left_out": 0, "logged_at": "2026-12-23T07:09:28+07:00", "code": "800f559", "board": []}
+{"session": "2026-12-22", "symbol": "RAJA", "list": "band", "case": "DU", "rsi_then": 65.54, "rsi": 46.73, "vol_x": 3.3718, "rvol5": 1.6702, "vpct50": 0.92, "adtv20": 71996144405, "close": 462.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-22", "symbol": "BREN", "list": "band", "case": "DU", "rsi_then": 55.62, "rsi": 51.51, "vol_x": 1.7222, "rvol5": 1.5859, "vpct50": 0.92, "adtv20": 117614368750, "close": 2920.0, "in_pool": true, "on_board": false}
