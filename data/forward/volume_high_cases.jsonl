@@ -508,3 +508,5 @@
 {"session": "2026-12-23", "symbol": "MTEL", "list": "band", "case": "DU", "rsi_then": 19.99, "rsi": 18.74, "vol_x": 4.9528, "rvol5": 1.6611, "vpct50": 0.9, "adtv20": 23279771420, "close": 214.0, "in_pool": true, "on_board": false}
 {"session": "2026-12-23", "symbol": "PTRO", "list": "below", "case": "DU", "rsi_then": 53.68, "rsi": 51.7, "vol_x": 1.0982, "rvol5": 1.4152, "vpct50": 0.98, "adtv20": 60022157650, "close": 2500.0, "in_pool": true, "on_board": false}
 {"session": "2026-12-23", "symbol": "ITMG", "list": "below", "case": "DU", "rsi_then": 55.43, "rsi": 46.94, "vol_x": 1.161, "rvol5": 1.0867, "vpct50": 0.92, "adtv20": 20790744625, "close": 24925.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-28", "symbol": null, "n": 1, "left_out": 0, "logged_at": "2026-12-29T07:07:15+07:00", "code": "2450b37", "board": ["SRTG"]}
+{"session": "2026-12-28", "symbol": "PTRO", "list": "band", "case": "UU", "rsi_then": 59.6, "rsi": 60.39, "vol_x": 1.4725, "rvol5": 1.7669, "vpct50": 0.94, "adtv20": 72542324450, "close": 2680.0, "in_pool": true, "on_board": false}
