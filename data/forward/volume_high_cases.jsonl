@@ -515,3 +515,8 @@
 {"session": "2026-12-29", "symbol": "ADRO", "list": "below", "case": "DU", "rsi_then": 60.73, "rsi": 35.57, "vol_x": 1.398, "rvol5": 0.8779, "vpct50": 0.96, "adtv20": 84121936850, "close": 2230.0, "in_pool": true, "on_board": false}
 {"session": "2026-12-29", "symbol": "AKRA", "list": "below", "case": "UU", "rsi_then": 44.04, "rsi": 50.47, "vol_x": 1.1398, "rvol5": 0.8746, "vpct50": 0.94, "adtv20": 24719339600, "close": 1240.0, "in_pool": true, "on_board": false}
 {"session": "2026-12-29", "symbol": "AADI", "list": "below", "case": "DD", "rsi_then": 57.22, "rsi": 30.73, "vol_x": 0.7492, "rvol5": 0.8176, "vpct50": 0.94, "adtv20": 124116470625, "close": 8450.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-30", "symbol": null, "n": 4, "left_out": 0, "logged_at": "2026-12-31T07:07:44+07:00", "code": "988c9ed", "board": []}
+{"session": "2026-12-30", "symbol": "ADMR", "list": "below", "case": "DD", "rsi_then": 32.77, "rsi": 4.13, "vol_x": 0.9087, "rvol5": 1.2995, "vpct50": 0.9, "adtv20": 30837694025, "close": 955.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-30", "symbol": "BREN", "list": "below", "case": "DU", "rsi_then": 68.63, "rsi": 58.9, "vol_x": 1.2655, "rvol5": 1.191, "vpct50": 0.9, "adtv20": 130395345050, "close": 2960.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-30", "symbol": "INDY", "list": "below", "case": "DD", "rsi_then": 37.6, "rsi": 15.38, "vol_x": 0.7886, "rvol5": 1.0892, "vpct50": 0.9, "adtv20": 25248593275, "close": 1260.0, "in_pool": true, "on_board": false}
+{"session": "2026-12-30", "symbol": "MTEL", "list": "below", "case": "UD", "rsi_then": 23.74, "rsi": 40.67, "vol_x": 0.7043, "rvol5": 0.893, "vpct50": 0.94, "adtv20": 24009923730, "close": 226.0, "in_pool": true, "on_board": false}
